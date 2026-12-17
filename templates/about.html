@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}About · Phishing URL Detector{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <h1 class="page-title">About the project</h1>
+    <p class="page-sub">Phishing URL Detection System Using Machine Learning</p>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container prose">
+    <h2>Problem statement</h2>
+    <p>Phishing attacks use fake websites to trick people into giving away passwords, banking details and other private information. The links in these attacks are often disguised to look genuine, and new ones appear every day. People need a fast way to judge whether a link looks suspicious before they open it.</p>
+
+    <h2>Objectives</h2>
+    <ul>
+      <li>Classify a submitted URL as <em>Legitimate</em> or <em>Potentially Phishing</em> using a trained machine learning model.</li>
+      <li>Analyze the URL text only, without visiting the address.</li>
+      <li>Show a risk level and plain-language reasons for every result.</li>
+      <li>Report honest evaluation metrics measured on data the model did not train on.</li>
+    </ul>
+
+    <h2>Existing system limitations</h2>
+    <ul>
+      <li>Blocklists only know about sites that were already reported, so brand-new phishing pages can slip through.</li>
+      <li>Fixed rules written by hand are easy for attackers to work around and are hard to keep up to date.</li>
+      <li>Manual inspection needs technical knowledge that most users do not have.</li>
+    </ul>
+
+    <h2>Proposed system</h2>
+    <p>A Flask web application sends each submitted URL through a validation step, extracts numeric features from the URL text, and passes them to a Random Forest classifier trained on a public labelled dataset. The result page shows the classification, the model's phishing probability, a risk level and the URL characteristics that were observed.</p>
+
+    <h2>Advantages</h2>
+    <ul>
+      <li>Learns patterns from data instead of relying on a fixed list of known bad sites.</li>
+      <li>Fast, because it does not download or render the page.</li>
+      <li>Safe to use, because the submitted link is never opened.</li>
+      <li>Transparent, because every result lists the features that were examined.</li>
+    </ul>
+
+    <h2>Technology stack</h2>
+    <ul>
+      <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript, Bootstrap 5, Chart.js</li>
+      <li><strong>Backend:</strong> Python 3.12, Flask, REST-style JSON APIs</li>
+      <li><strong>Machine learning:</strong> scikit-learn (Random Forest), Pandas, NumPy, Joblib</li>
+    </ul>
+
+    <h2>Machine learning workflow</h2>
+    <ol>
+      <li>Load a public dataset of labelled phishing and legitimate URLs.</li>
+      <li>Clean it: remove empty rows, duplicates and URLs with conflicting labels.</li>
+      <li>Extract {{ feature_names|length }} features from each URL string.</li>
+      <li>Split into training and test sets with a fixed random seed. URLs from the same website stay on the same side, so the test score reflects unseen websites.</li>
+      <li>Train a Random Forest on the training set only.</li>
+      <li>Evaluate on the test set: accuracy, precision, recall, F1-score and confusion matrix.</li>
+      <li>Save the model with Joblib and load it in the web application.</li>
+    </ol>
+
+    <h2>Features used by the model</h2>
+    <p class="feature-list">{% for name in feature_names %}<code>{{ name }}</code>{% endfor %}</p>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>The model sees only the URL text. It cannot see page content, certificates, domain age or whether a site has been reported.</li>
+      <li>Its accuracy depends on the dataset. A dataset whose legitimate and phishing URLs differ in style from real-world links can make test scores look better than real-world performance.</li>
+      <li>The probability shown is the Random Forest's vote share. It is not a calibrated guarantee.</li>
+      <li>A "Legitimate" result never means a link is safe. A low score can still be wrong, and attackers can use clean-looking URLs.</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}

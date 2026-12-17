@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Phishing URL Detector{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-9 col-xl-8">
+        <h1 class="hero-title">Check a link before you click it.</h1>
+        <p class="hero-lead">Paste a URL and a Random Forest model reads its structure, such as length, domain, keywords and symbols, then estimates whether it looks like phishing. The link itself is never opened.</p>
+      </div>
+    </div>
+
+    {% if not model_ready %}
+    <div class="alert alert-warning model-alert" role="alert">
+      <strong>The model is not ready.</strong> {{ model_error }}
+    </div>
+    {% endif %}
+
+    <form id="analyze-form" class="analyzer" novalidate>
+      <label for="url-input" class="analyzer-label">URL to analyze</label>
+      <div class="analyzer-row">
+        <input id="url-input" name="url" type="text" class="form-control analyzer-input" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="https://example.com/login" aria-describedby="url-error">
+        <button id="analyze-btn" type="submit" class="btn btn-accent">
+          <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+          <span class="btn-text">Analyze URL</span>
+        </button>
+      </div>
+      <div id="url-error" class="form-error" role="alert" hidden></div>
+      <div class="examples">
+        <span class="examples-label">Try an example:</span>
+        <button type="button" class="chip" data-url="https://en.wikipedia.org/wiki/Phishing">Encyclopedia article</button>
+        <button type="button" class="chip" data-url="http://paypal-account-verify.secure-login.xyz/update/confirm.php?session=8f3a">Account verification</button>
+        <button type="button" class="chip" data-url="http://192.168.10.5/bank/confirm-password">IP address host</button>
+      </div>
+    </form>
+
+    <section id="result" class="result-panel" aria-live="polite" hidden></section>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">About the model</h2>
+    {% if summary %}
+    <dl class="stat-row">
+      <div><dt>URLs used for training and testing</dt><dd>{{ "{:,}".format(summary.rows) if summary.rows else "n/a" }}</dd></div>
+      <div><dt>URL features analyzed</dt><dd>{{ summary.features }}</dd></div>
+      <div><dt>Test accuracy</dt><dd>{{ "%.1f%%"|format(summary.accuracy * 100) if summary.accuracy is not none else "n/a" }}</dd></div>
+      <div><dt>Test F1-score</dt><dd>{{ "%.1f%%"|format(summary.f1_score * 100) if summary.f1_score is not none else "n/a" }}</dd></div>
+    </dl>
+    <p class="section-note">These numbers were measured on a held-out test set when the model was trained. See the Dashboard for the full report.</p>
+    {% else %}
+    <p class="section-note">Model statistics appear here after you train the model with <code>python -m ml.train_model</code>.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <h2 class="section-title">How it works</h2>
+    <ol class="steps">
+      <li><h3>You submit a URL</h3><p>The server checks that it is a valid http or https address and normalizes it.</p></li>
+      <li><h3>Features are extracted</h3><p>The URL text is turned into {{ feature_count }} numbers, such as length, dots, subdomains and special characters.</p></li>
+      <li><h3>The model scores it</h3><p>A trained Random Forest returns the probability that the URL resembles phishing URLs it has seen.</p></li>
+      <li><h3>You get a risk level</h3><p>The result shows the classification, a risk level and the URL characteristics that were noticed.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">What you get</h2>
+    <div class="feature-grid">
+      <div><h3>Safe by design</h3><p>Only the URL text is analyzed. Nothing is visited, downloaded or executed.</p></div>
+      <div><h3>Readable explanations</h3><p>Each result lists the URL characteristics that were found, in plain language.</p></div>
+      <div><h3>Real evaluation</h3><p>Accuracy, precision, recall, F1-score and the confusion matrix come from the trained model.</p></div>
+      <div><h3>Session dashboard</h3><p>Charts summarize the URLs scanned since the server started.</p></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Phishing URL Detector{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <h1 class="page-title">{{ status }}: {{ title }}</h1>
+    <p class="page-sub">{{ message }}</p>
+    <a class="btn btn-accent mt-3" href="{{ url_for('index') }}">Back to Home</a>
+  </div>
+</section>
+{% endblock %}

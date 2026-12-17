@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Phishing URL Detector{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container d-flex flex-wrap align-items-end justify-content-between gap-3">
+    <div>
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-sub">Scans from this session and the model's evaluation results. Session data is kept in memory and resets when the server restarts.</p>
+    </div>
+    <button id="refresh-btn" type="button" class="btn btn-outline-accent">Refresh</button>
+  </div>
+</section>
+
+<section class="section pt-0">
+  <div class="container">
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-lg-4"><div class="panel kpi"><p class="kpi-label">URLs scanned</p><p class="kpi-value" id="kpi-total">0</p></div></div>
+      <div class="col-6 col-lg-4"><div class="panel kpi"><p class="kpi-label">Potentially phishing</p><p class="kpi-value kpi-danger" id="kpi-phishing">0</p></div></div>
+      <div class="col-12 col-lg-4"><div class="panel kpi"><p class="kpi-label">Legitimate</p><p class="kpi-value kpi-ok" id="kpi-legit">0</p></div></div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-lg-5">
+        <div class="panel h-100">
+          <h2 class="panel-title">Classification distribution</h2>
+          <div class="chart-box"><canvas id="chart-distribution" aria-label="Classification distribution chart" role="img"></canvas></div>
+          <p class="empty-state" id="empty-distribution" hidden>No scans yet. Analyze a URL on the Home page and it will appear here.</p>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="panel h-100">
+          <h2 class="panel-title">Scans by risk level</h2>
+          <div class="chart-box"><canvas id="chart-risk" aria-label="Scans by risk level chart" role="img"></canvas></div>
+          <p class="empty-state" id="empty-risk" hidden>No scans yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel mb-3">
+      <h2 class="panel-title">Recent scans</h2>
+      <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+          <thead><tr><th>ID</th><th>URL</th><th>Result</th><th>Risk</th><th>Scanned at</th></tr></thead>
+          <tbody id="recent-body"></tbody>
+        </table>
+      </div>
+      <p class="empty-state" id="empty-recent" hidden>No scans yet.</p>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-title">Model evaluation</h2>
+      <div id="model-empty" class="empty-state" hidden></div>
+      <div id="model-report" hidden>
+        <p class="panel-note" id="model-meta"></p>
+        <div class="row g-3 mb-3" id="metric-cards"></div>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <h3 class="subhead">Confusion matrix (test set)</h3>
+            <div class="table-responsive"><table class="table app-table matrix mb-0" id="confusion-table"></table></div>
+          </div>
+          <div class="col-lg-7">
+            <h3 class="subhead">Most influential features</h3>
+            <div class="chart-box chart-box-tall"><canvas id="chart-importance" aria-label="Feature importance chart" role="img"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
